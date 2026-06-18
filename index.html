@@ -1,79 +1,96 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:'Poppins',sans-serif;
-}
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoodVerse</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{
-    min-height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    background:linear-gradient(
-        -45deg,
-        #667eea,
-        #764ba2,
-        #6dd5ed,
-        #2193b0
-    );
-    background-size:400% 400%;
-    animation:gradientBG 12s ease infinite;
-}
-
-@keyframes gradientBG{
-    0%{background-position:0% 50%;}
-    50%{background-position:100% 50%;}
-    100%{background-position:0% 50%;}
-}
-
+min-height:100vh;display:flex;justify-content:center;align-items:center;
+background:linear-gradient(-45deg,#667eea,#764ba2,#6dd5ed,#2193b0);
+background-size:400% 400%;animation:bg 10s ease infinite;padding:20px}
+@keyframes bg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
 .container{
-    width:90%;
-    max-width:900px;
-    padding:30px;
-    border-radius:30px;
+max-width:850px;width:100%;background:rgba(255,255,255,.15);
+backdrop-filter:blur(15px);padding:30px;border-radius:25px;color:#fff}
+h1{text-align:center;margin-bottom:10px}
+.subtitle{text-align:center;margin-bottom:20px}
+.moods{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px}
+.mood{background:rgba(255,255,255,.15);padding:15px;border-radius:15px;text-align:center;cursor:pointer;transition:.3s}
+.mood:hover{transform:translateY(-5px)}
+.active{border:2px solid #fff}
+.emoji{font-size:40px}
+textarea{width:100%;height:120px;margin:20px 0;padding:15px;border:none;border-radius:12px}
+button{width:100%;padding:14px;border:none;border-radius:12px;font-weight:bold;cursor:pointer}
+.quote,.entry{background:rgba(255,255,255,.12);padding:15px;border-radius:12px;margin-top:15px}
+.date{font-size:12px;opacity:.8}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🌈 MoodVerse</h1>
+<p class="subtitle">Track your daily emotions</p>
 
-    background:rgba(255,255,255,0.12);
-    backdrop-filter:blur(20px);
+<div class="moods">
+<div class="mood" data-mood="😊 Happy"><div class="emoji">😊</div><p>Happy</p></div>
+<div class="mood" data-mood="😎 Excited"><div class="emoji">😎</div><p>Excited</p></div>
+<div class="mood" data-mood="😌 Calm"><div class="emoji">😌</div><p>Calm</p></div>
+<div class="mood" data-mood="😔 Sad"><div class="emoji">😔</div><p>Sad</p></div>
+<div class="mood" data-mood="😡 Angry"><div class="emoji">😡</div><p>Angry</p></div>
+<div class="mood" data-mood="🤩 Motivated"><div class="emoji">🤩</div><p>Motivated</p></div>
+</div>
 
-    border:1px solid rgba(255,255,255,0.2);
+<textarea id="note" placeholder="How was your day today?"></textarea>
+<button onclick="saveMood()">Save Mood</button>
 
-    box-shadow:
-    0 8px 32px rgba(0,0,0,0.25);
+<div class="quote" id="quote">Select a mood to see a quote.</div>
 
-    color:white;
+<h2 style="margin-top:20px">📅 Mood History</h2>
+<div id="history"></div>
+</div>
+
+<script>
+let selectedMood="";
+const quotes={
+"😊 Happy":"Happiness grows when shared.",
+"😎 Excited":"Your energy creates opportunities.",
+"😌 Calm":"Peace begins with a calm mind.",
+"😔 Sad":"Every storm eventually passes.",
+"😡 Angry":"Respond thoughtfully, not emotionally.",
+"🤩 Motivated":"Success starts with action."
+};
+
+document.querySelectorAll(".mood").forEach(card=>{
+card.addEventListener("click",()=>{
+document.querySelectorAll(".mood").forEach(m=>m.classList.remove("active"));
+card.classList.add("active");
+selectedMood=card.dataset.mood;
+document.getElementById("quote").innerText=quotes[selectedMood];
+});
+});
+
+function saveMood(){
+if(!selectedMood){alert("Select a mood first");return;}
+const note=document.getElementById("note").value;
+const entry={mood:selectedMood,note:note,date:new Date().toLocaleString()};
+let history=JSON.parse(localStorage.getItem("moodHistory"))||[];
+history.unshift(entry);
+localStorage.setItem("moodHistory",JSON.stringify(history));
+document.getElementById("note").value="";
+loadHistory();
+alert("Mood Saved Successfully 🎉");
 }
 
-h1{
-    text-align:center;
-    font-size:3rem;
-    margin-bottom:10px;
+function loadHistory(){
+const history=JSON.parse(localStorage.getItem("moodHistory"))||[];
+const box=document.getElementById("history");
+box.innerHTML="";
+history.forEach(item=>{
+box.innerHTML+=`<div class="entry"><h3>${item.mood}</h3><p>${item.note||"No note added"}</p><div class="date">${item.date}</div></div>`;
+});
 }
-
-.subtitle{
-    text-align:center;
-    opacity:.8;
-    margin-bottom:30px;
-}
-
-.moods{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
-    gap:20px;
-}
-
-.mood{
-    padding:20px;
-    text-align:center;
-    border-radius:20px;
-
-    background:rgba(255,255,255,0.15);
-
-    cursor:pointer;
-    transition:.4s;
-}
-
-.mood:hover{
-    transform:translateY(-10px) scale(1.
+loadHistory();
+</script>
+</body>
+</html>
